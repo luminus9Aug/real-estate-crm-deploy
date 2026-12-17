@@ -120,9 +120,9 @@ services:
     build:
       context: ./Backend
       dockerfile: Dockerfile
-      # Enable BuildKit cache (requires DOCKER_BUILDKIT=1 or Docker 23+)
-      cache_from:
-        - type=local,src=/tmp/.buildx-cache-backend
+      # No cache_from with a local path outside this repo (e.g. /tmp): Compose builds through
+      # `buildx bake`, which refuses it ("additional privileges requested: --allow=fs.read=...").
+      # Dependency caching is done inside the Dockerfile with BuildKit cache mounts instead.
     restart: unless-stopped
     env_file:
       - .env
@@ -161,8 +161,6 @@ services:
         NEXT_PUBLIC_MAP_PROVIDER: ${NEXT_PUBLIC_MAP_PROVIDER:-leaflet-osm}
         NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: ${NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME:-Root}
         NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET: ${NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET:-System}
-      cache_from:
-        - type=local,src=/tmp/.buildx-cache-frontend
     restart: unless-stopped
     env_file:
       - .env
